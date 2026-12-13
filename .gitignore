@@ -1,0 +1,23 @@
+# مفاتيح وكلمات سر: عمرها ما تتسجل في المستودع
+.env
+.env.*
+*.key
+*.pem
+secrets.json
+
+# بيئة بايثون والمكتبات
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ملفات كبيرة أو مؤقتة
+projects/
+models/
+voices/*.onnx
+voices/*.onnx.json
+*.wav
+*.mp3
+*.mp4
+*.srt
+.DS_Store
