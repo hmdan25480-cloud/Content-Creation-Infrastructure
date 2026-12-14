@@ -42,6 +42,8 @@ bash Video_Automation/burn_subtitles.sh projects/test/video.mp4 projects/test/su
 3. نفّذ `fc-cache -f`.
 4. لو اسم الخط مختلف، مرّره كوسيط رابع: `bash Video_Automation/burn_subtitles.sh video.mp4 subs.srt final.mp4 "Cairo"`.
 
+على ماك مفيش أداة `fc-match`، فالسكربت مش هيقدر يتأكد من الخط ولا يدوّر على بديل، وهيطبع تحذير. ساعتها مرّر اسم خط عربي متسطّب عندك بنفسك كوسيط رابع، زي `Geeza` أو اسم الخط اللي نزّلته.
+
 لو الترجمة طلعت مربعات فاضية، يعني الخط مش متسطّب أو الاسم غلط.
 
 ## نصيحة

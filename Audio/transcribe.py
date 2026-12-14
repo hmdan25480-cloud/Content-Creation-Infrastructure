@@ -53,10 +53,10 @@ def main() -> int:
     plain: list[str] = []
     count = 0
     for seg in segments:
-        count += 1
         text = seg.text.strip()
         if not text:
             continue
+        count += 1
         srt_lines.append(
             f"{count}\n{stamp(seg.start)} --> {stamp(seg.end)}\n{text}\n"
         )

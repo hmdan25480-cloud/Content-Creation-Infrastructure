@@ -40,8 +40,9 @@
 ### 3. Piper (تحويل النص لكلام)
 
 - بيعمل إيه: بيقرأ النص بصوت طبيعي ويسجّله ملف صوت. سريع وخفيف وبشتغل من غير كارت شاشة.
-- الرخصة: MIT
-- المستودع: https://github.com/rhasspy/piper
+- الرخصة: **GPL-3.0-or-later** (مش MIT)
+- المستودع: https://github.com/OHF-Voice/piper1-gpl
+- ملاحظة مهمة: المستودع القديم rhasspy/piper اتقفل، والتطوير انتقل للمستودع اللي فوق. الأمر `pip install piper-tts` بقى بينزّل النسخة الجديدة، ورخصتها GPL. استخدامها على جهازك عادي، لكنها مش MIT، ولو يوم من الأيام وزّعت نسخة معدلة منها عليك التزامات GPL.
 - الأصوات: https://huggingface.co/rhasspy/piper-voices
 - التثبيت: `pip install piper-tts` وبعدين `bash install.sh` بينزّل الصوت العربي
 - التشغيل: `python Audio/make_voiceover.py --text-file script.txt --out voice.wav`
@@ -83,9 +84,10 @@
 - بيعمل إيه: بيولّد صور من وصف مكتوب. FLUX.1-schnell سريع ومجاني ورخصته Apache-2.0.
 - الرخصة: diffusers: Apache-2.0، FLUX.1-schnell: Apache-2.0
 - المستودع: https://github.com/huggingface/diffusers و https://huggingface.co/black-forest-labs/FLUX.1-schnell
-- التثبيت: `pip install diffusers transformers accelerate safetensors`
+- التثبيت: سطّب torch الأول من https://pytorch.org/get-started/locally/ (اختار نسخة كارتك)، وبعدين `pip install diffusers transformers accelerate safetensors`
 - التشغيل: `python Visuals/make_images.py --scenes scenes.json --backend diffusers`
-- ملاحظة: بيحتاج كارت شاشة (GPU) بكذا جيجا ذاكرة. لو مفيش، استخدم `--backend placeholder` وهيطلع صور بسيطة بالكلام عليها بدل الصور المولّدة.
+- ملاحظة عن الكارت: FLUX.1-schnell موديل ١٢ مليار بارامتر، والسكربت بيحمّله بدقة bf16 من غير أي تصغير أو تفريغ للذاكرة، فمحتاج كارت شاشة بحوالي **٢٤ جيجا ذاكرة**. على كارت ٨ جيجا هيقف بـ out of memory بعد ما يكون حمّل حوالي ٢٤ جيجا أوزان.
+- لو مفيش الكارت ده، استخدم `--backend placeholder` وهيطلع صور بسيطة بالكلام عليها بدل الصور المولّدة.
 
 ### 9. ComfyUI (بديل بواجهة للموديلات)
 
@@ -135,15 +137,21 @@ python pipeline.py --topic "أشهر ٣ أخطاء في التصوير بالم�
 4. `subtitles.srt`: الترجمة بالتايمنج.
 5. `final.mp4`: الفيديو النهائي وعليه الترجمة محروقة.
 
+ولو عندك مصادر أو ملاحظات عايز الموديل يبني السكربت عليها بدل ما يخترع: `--sources notes.txt`.
+
 ولو عايز كل مرحلة لوحدها:
 
 ```bash
+# شغّل الأوامر دي من جوه مجلد المستودع
 python Scripts/make_script.py --topic "موضوع الفيديو" --out-dir projects/test
 python Audio/make_voiceover.py --text-file projects/test/script.txt --out projects/test/voice.wav
 python Visuals/make_images.py --scenes projects/test/scenes.json --out-dir projects/test/images
+python Video_Automation/assemble_video.py --images projects/test/images --audio projects/test/voice.wav --out projects/test/video.mp4
 python Audio/transcribe.py --audio projects/test/voice.wav --srt projects/test/subtitles.srt
 bash Video_Automation/burn_subtitles.sh projects/test/video.mp4 projects/test/subtitles.srt projects/test/final.mp4
 ```
+
+كل خطوة بتاخد مخرجات اللي قبلها. ترتيب assemble_video قبل transcribe زي ما pipeline.py بيعمل بالظبط، والاتنين بيقروا نفس ملف الصوت فمفيش فرق لو عكستهم.
 
 ## اللي بتعمله مرة واحدة بس
 
@@ -156,18 +164,30 @@ bash Video_Automation/burn_subtitles.sh projects/test/video.mp4 projects/test/su
 
 ## حاجات لازم تعرفها بصراحة
 
-- **الصور المولّدة محتاجة كارت شاشة.** توليد الصور بالذكاء الاصطناعي على جهازك محتاج GPU. لو مش موجود، استخدم `--backend placeholder` وهيطلع كروت مكتوب عليها كلام المشهد، وتقدر تحط مكانها صور من عندك.
+- **الصور المولّدة محتاجة كارت شاشة كبير.** حوالي ٢٤ جيجا ذاكرة لكارت الشاشة، وحوالي ٢٤ جيجا تحميل لأوزان الموديل أول مرة. لو مش موجود، استخدم `--backend placeholder` وهيطلع كروت مكتوب عليها كلام المشهد، وتقدر تحط مكانها صور من عندك.
 - **الصوت العربي المتاح مجاني بس بالفصحى.** صوت `ar_JO-kareem` من Piper واضح ومفهوم، بس نبرته فصحى مش مصرية. لو عايز صوتك انت، سجّل بنفسك ونظّفه بـ DeepFilterNet، والخط بيقبل ملف صوت جاهز.
+- **رخصة الصوت العربي مش موثقة، وده مش تفصيلة صغيرة.** ملف `MODEL_CARD` بتاع `ar_JO-kareem` مكتوب فيه عن بيانات التدريب `License: See URL` بس، ومشروح إن البيانات جاية من مستودع على جيت هاب من غير رخصة مكتوبة. مشروع Piper نفسه بيقول إنه مش بيمنح أي رخصة على الأصوات، وإن الأصوات اللي ورقتها مكتوب فيها "See URL" لسه ما اتراجعتش. يعني: متستخدمش الصوت ده في شغل تجاري باسم المكتب قبل ما تتأكد من الرخصة. `install.sh` بينزّل ملف `MODEL_CARD` جنب الصوت في `voices/` عشان يبقى معاك.
 - **مفيش بحث أونلاين أوتوماتيك.** عشان مفيش خدمات خارجية، البحث بيبقى إنك تجيب المصادر بنفسك وتلزقها للموديل، وهو يكتب السكربت منها.
-- **أول مرة بس محتاج إنترنت** عشان تنزيل الأدوات والموديلات. بعد كده الشغل كله أوفلاين.
+- **أول مرة بس محتاج إنترنت**، بس مش كل حاجة بتتحمّل مع `install.sh`. اللي لسه بيتحمّل بعد كده:
+  - موديل الترجمة بتاع faster-whisper، أول مرة تعمل ترجمة (تقريبا ٥٠٠ ميجا لموديل small).
+  - موديل إزالة الخلفية u2net، أول مرة تستخدم `remove_background.py`.
+  - أوزان FLUX، أول مرة تستخدم `--backend diffusers` (حوالي ٢٤ جيجا).
+  - موديل Ollama، بأمر `ollama pull qwen2.5:7b`.
+  بعد ما الأربعة دول يبقوا على الجهاز، الشغل كله أوفلاين.
 - **الموديلات نفسها ليها رخص.** Qwen2.5 و FLUX.1-schnell رخصتهم Apache-2.0 وبتسمح بالاستخدام التجاري. راجع رخصة أي موديل جديد تنزّله قبل ما تستخدمه في شغل مدفوع.
 
 ## القواعد اللي ماشية على المستودع
 
-- مفيش كلمات سر ولا مفاتيح ولا توكنات في أي ملف. لو احتجت مفتاح لأي أداة، بيبقى في ملف `.env` وده متجاهل ومش بيتسجل.
+- مفيش كلمات سر ولا مفاتيح ولا توكنات في أي ملف، ومفيش أي مرحلة في الخط محتاجة مفتاح. ملف `.env` متجاهل في `.gitignore` لو حبيت تحط فيه حاجة بنفسك، بس اعرف إن مفيش سكربت هنا بيقراه.
 - مفيش أي أمر بيبعت بياناتك لأي مكان. كل حاجة بتشتغل على جهازك.
-- الأدوات كلها برخص بتسمح بالاستخدام الشخصي والتجاري.
+- **مش كل الأدوات برخص متساوية.** Ollama و faster-whisper و MoviePy و Pillow رخصهم MIT، و Qwen2.5 و FLUX.1-schnell رخصهم Apache-2.0، و FFmpeg تحت LGPL-2.1 أو أحدث. لكن **Piper رخصته GPL-3.0-or-later** مش MIT، وصوت `ar_JO-kareem` رخصته مش موثقة أصلاً (شوف البند فوق). استخدامك للأدوات على جهازك عادي في الحالتين، لكن لو هتوزّع الفيديو أو المستودع على حد، أو هتستخدمه في شغل مدفوع، دي حاجة تستحق مراجعة.
 
 ## الرخصة
 
-ملفات المستودع دي تحت رخصة MIT. كل أداة بتستخدمها ليها الرخصة المكتوبة جنبها.
+ملفات المستودع دي تحت رخصة MIT. كل أداة بتستخدمها ليها الرخصة المكتوبة جنبها في الجدول فوق، وخد بالك من التلاتة دول:
+
+- **Piper**: GPL-3.0-or-later، مش MIT.
+- **FFmpeg**: LGPL-2.1 أو أحدث، وأجزاء منه GPL حسب نسخة البناء.
+- **أصوات Piper**: مفيش رخصة من مشروع Piper على الأصوات نفسها. الرخصة بتيجي من بيانات التدريب، و`ar_JO-kareem` رخصته مكتوبة "See URL" بس. متبنيش شغل تجاري عليه قبل ما تحلها.
+
+النسخ المثبتة من المكتبات موجودة في `requirements.txt` و `requirements-optional.txt`.

@@ -42,6 +42,8 @@ def main() -> int:
     p.add_argument("--voice", default=str(ROOT / "voices" / "ar_JO-kareem-medium.onnx"))
     p.add_argument("--backend", default="placeholder", choices=["placeholder", "diffusers"])
     p.add_argument("--font", default=None, help="ملف خط عربي لصور placeholder")
+    p.add_argument("--sources", default=None,
+                   help="ملف نصي فيه مصادر أو ملاحظات يبني عليها السكربت")
     p.add_argument("--no-subtitles", action="store_true", help="من غير ترجمة")
     p.add_argument("--no-images", action="store_true", help="من غير صور (خلفية سادة)")
     args = p.parse_args()
@@ -51,9 +53,12 @@ def main() -> int:
     py = sys.executable
 
     step("١) السكربت")
-    run([py, str(ROOT / "Scripts" / "make_script.py"),
-         "--topic", args.topic, "--out-dir", str(out),
-         "--scenes", str(args.scenes), "--model", args.model])
+    script_cmd = [py, str(ROOT / "Scripts" / "make_script.py"),
+                  "--topic", args.topic, "--out-dir", str(out),
+                  "--scenes", str(args.scenes), "--model", args.model]
+    if args.sources:
+        script_cmd += ["--sources", args.sources]
+    run(script_cmd)
 
     step("٢) التعليق الصوتي")
     run([py, str(ROOT / "Audio" / "make_voiceover.py"),

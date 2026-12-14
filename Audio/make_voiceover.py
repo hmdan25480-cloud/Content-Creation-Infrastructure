@@ -49,7 +49,7 @@ def main() -> int:
     p.add_argument("--voice", default="voices/ar_JO-kareem-medium.onnx",
                    help="ملف الصوت بتاع Piper")
     p.add_argument("--speed", type=float, default=1.0,
-                   help="سرعة الكلام: ١.٠ عادي، أقل = أبطأ")
+                   help="١.٠ عادي. الرقم ده مدة النطق: 0.9 أسرع، 1.1 أبطأ")
     p.add_argument("--keep-chunks", action="store_true", help="يسيب مقاطع الجمل")
     args = p.parse_args()
 
@@ -65,7 +65,9 @@ def main() -> int:
     if not voice.exists():
         sys.exit(f"مش لاقي ملف الصوت: {voice}\nشغّل bash install.sh بينزّله، أو مرّر --voice بمسار صوت عندك.")
 
-    out = Path(args.out)
+    # مسار مطلق ضروري: ffmpeg بيقرا ملف اللستة وبيحل المسارات اللي جواه
+    # بالنسبة لمجلد اللستة نفسها، فالمسار النسبي بيتضاعف ومش بيتلاقى.
+    out = Path(args.out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     work = out.parent / "audio_chunks"
     work.mkdir(exist_ok=True)

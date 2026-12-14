@@ -1,0 +1,23 @@
+# مكتبات اختيارية. كل مجموعة ليها وزنها، اقرا التعليق قبل ما تسطّب.
+# Optional. Install the groups you actually need.
+#
+# ١) توليد الصور (Visuals/make_images.py --backend diffusers)
+#    torch مش مثبت بنسخة واحدة عن قصد: النسخة الصح بتختلف حسب كارت الشاشة.
+#    اختار نسختك من https://pytorch.org/get-started/locally/ وسطّبها الأول،
+#    وبعد كده سطّب الباقي من هنا.
+#    الحجم: أوزان FLUX.1-schnell لوحدها بتتحمل حوالي ٢٤ جيجا أول مرة،
+#    والنسخة bf16 محتاجة كارت شاشة بحوالي ٢٤ جيجا ذاكرة.
+torch>=2.6,<3
+diffusers==0.41.0
+transformers>=4.44,<6
+accelerate==1.15.0
+safetensors==0.8.0
+
+# ٢) إزالة خلفية الصور (Visuals/remove_background.py)
+#    أول مرة بتحمّل موديل u2net من الإنترنت.
+rembg==2.0.69
+onnxruntime==1.23.2
+
+# ٣) تنظيف الصوت (DeepFilterNet)
+#    خد بالك: السطر ده بيسحب PyTorch كامل، حوالي ٢ جيجا تحميل.
+deepfilternet==0.5.6

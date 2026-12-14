@@ -26,8 +26,13 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
 fi
 
 # لو الخط المطلوب مش متسطّب، بندوّر على أي خط عربي موجود
-if command -v fc-match >/dev/null 2>&1; then
-  MATCHED="$(fc-match -f '%{family}' "$FONT" 2>/dev/null | cut -d, -f1)"
+if ! command -v fc-match >/dev/null 2>&1; then
+  # ماك ما فيهوش fc-match، فمش قادرين نتأكد من الخط أو ندوّر على بديل
+  echo "تحذير: أداة fc-match مش موجودة على الجهاز، فمش قادر أتأكد إن الخط متسطّب."
+  echo "لو الترجمة طلعت مربعات فاضية، مرّر اسم خط عربي متسطّب عندك كوسيط رابع، مثال:"
+  echo "  bash Video_Automation/burn_subtitles.sh video.mp4 subs.srt final.mp4 Geeza"
+else
+  MATCHED="$(fc-match -f '%{family}' "$FONT" 2>/dev/null | cut -d, -f1 || true)"
   if [ "$MATCHED" != "$FONT" ]; then
     ARABIC_FONT="$(fc-list : family 2>/dev/null | awk 'tolower($0) ~ /arabic|amiri|cairo/ && !found {print; found=1}' | cut -d, -f1 || true)"
     if [ -n "${ARABIC_FONT:-}" ]; then
@@ -42,10 +47,32 @@ fi
 # تنسيق الترجمة: خط عربي، حدود سودا، في النص تحت
 STYLE="FontName=${FONT},FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=70"
 
+# مسار الترجمة بيتحط جوه فلتر ffmpeg، فمحتاج حاجتين:
+# ١) مسار مطلق، لأن أي مسار نسبي فيه نقطتين ffmpeg بيقراه كأنه اسم بروتوكول.
+# ٢) تسريب النقطتين (:) وإلا الفلتر بيتقسم على غلط ومفيش فيديو بيطلع.
+case "$SRT" in
+  /*) : ;;
+  *) SRT="$(cd "$(dirname "$SRT")" && pwd)/$(basename "$SRT")" ;;
+esac
+case "$SRT" in
+  *"'"*)
+    echo "اسم ملف الترجمة فيه علامة اقتباس (')، وffmpeg مش بيعرف يتعامل معاها جوه الفلتر."
+    echo "غيّر الاسم وشغّل تاني. المسار: $SRT"
+    exit 1
+    ;;
+esac
+esc_path() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//:/\\:}"
+  printf '%s' "$s"
+}
+SRT_ESC="$(esc_path "$SRT")"
+
 echo "بحرق الترجمة على الفيديو ..."
 ffmpeg -y -hide_banner -loglevel warning \
   -i "$VIDEO" \
-  -vf "subtitles=${SRT}:force_style='${STYLE}'" \
+  -vf "subtitles=filename='${SRT_ESC}':force_style='${STYLE}'" \
   -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
   -c:a aac -b:a 192k \
   "$OUT"

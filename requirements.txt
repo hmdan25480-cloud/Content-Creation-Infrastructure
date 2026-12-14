@@ -1,0 +1,10 @@
+# النسخ دي مثبتة ومتحقق منها على لينكس يوم ١٤ ديسمبر ٢٠٢٦.
+# Pinned versions, verified on Linux 14 Dec 2026.
+# ثبّتها بـ: pip install -r requirements.txt
+# بعد ما تفعّل البيئة: . .venv/bin/activate
+
+# الخط الأساسي: السكربت مش بيشتغل من غيرهم
+piper-tts==1.9.1
+faster-whisper==1.2.1
+moviepy==2.1.2
+pillow==12.3.0

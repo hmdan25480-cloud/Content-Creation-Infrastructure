@@ -6,7 +6,7 @@
 
 | الأداة | بتعمل إيه | الرخصة | المستودع | التثبيت | التشغيل |
 |---|---|---|---|---|---|
-| diffusers | تشغيل موديلات توليد الصور بكود بايثون | Apache-2.0 | https://github.com/huggingface/diffusers | `pip install diffusers transformers accelerate safetensors` | `python Visuals/make_images.py --scenes scenes.json --backend diffusers` |
+| diffusers | تشغيل موديلات توليد الصور بكود بايثون | Apache-2.0 | https://github.com/huggingface/diffusers | سطّب torch الأول من pytorch.org وبعدين `pip install diffusers transformers accelerate safetensors` | `python Visuals/make_images.py --scenes scenes.json --backend diffusers` |
 | FLUX.1-schnell | الموديل اللي بيولّد الصور، سريع ورخصته مفتوحة | Apache-2.0 | https://huggingface.co/black-forest-labs/FLUX.1-schnell | بيتنزّل تلقائي أول مرة | جوه السكربت |
 | ComfyUI | واجهة رسومية لتوليد الصور من غير كود | GPL-3.0 | https://github.com/Comfy-Org/ComfyUI | من صفحة المستودع | `python main.py` |
 | rembg | إزالة خلفية الصورة | MIT | https://github.com/danielgatis/rembg | `pip install rembg onnxruntime` | `python Visuals/remove_background.py --image in.png --out out.png` |
@@ -14,7 +14,7 @@
 
 ## قبل ما تبدأ: كارت الشاشة
 
-توليد الصور بالذكاء الاصطناعي محتاج كارت شاشة (GPU). من غير كارت شاشة، استخدم الطريقة البسيطة:
+توليد الصور بالذكاء الاصطناعي محتاج كارت شاشة (GPU) بحوالي ٢٤ جيجا ذاكرة. السكربت بيحمّل FLUX.1-schnell بدقة bf16 من غير تصغير ولا تفريغ للذاكرة، فكارت ٨ جيجا هيقف بـ out of memory. من غير الكارت ده، استخدم الطريقة البسيطة:
 
 ```bash
 # صور بسيطة فيها كلام المشهد، بتشتغل على أي جهاز
@@ -28,8 +28,8 @@ python Visuals/make_images.py --scenes projects/test/scenes.json --out-dir proje
 ## توليد صور حقيقية
 
 ```bash
-# مرة واحدة: نزّل موديل FLUX.1-schnell
-# الموديل على Hugging Face محتاج توافق على الرخصة من صفحته الأول
+# مرة واحدة: نزّل موديل FLUX.1-schnell (رخصته Apache-2.0، حوالي ٢٤ جيجا تحميل)
+# محتاج torch متسطّب من pytorch.org بنسخة كارتك
 
 python Visuals/make_images.py --scenes projects/test/scenes.json --out-dir projects/test/images --backend diffusers --width 1080 --height 1920
 ```
